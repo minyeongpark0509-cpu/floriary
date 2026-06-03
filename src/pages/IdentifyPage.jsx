@@ -35,6 +35,10 @@ export default function IdentifyPage() {
     }
   }
 
+  function openFilePicker() {
+    inputRef.current?.click()
+  }
+
   async function handleIdentify() {
     if (!preview) return
 
@@ -52,7 +56,7 @@ export default function IdentifyPage() {
         setDuplicate(existing)
       }
     } catch (err) {
-      setError(err.message || '식별 중 오류가 발생했습니다.')
+      setError(err.message || '이름 찾는 중 오류가 발생했습니다.')
     } finally {
       setIdentifying(false)
     }
@@ -108,7 +112,7 @@ export default function IdentifyPage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col px-toss-5 pt-toss-6">
+    <div className="flex min-h-dvh flex-col px-toss-5 pt-toss-6 pb-toss-6">
       <header className="mb-toss-6 flex items-center gap-toss-4">
         <button
           type="button"
@@ -118,7 +122,7 @@ export default function IdentifyPage() {
         >
           ←
         </button>
-        <h1 className="text-toss-lg font-bold text-toss-primary">꽃 식별</h1>
+        <h1 className="text-toss-lg font-bold text-toss-primary">꽃 이름 찾기</h1>
       </header>
 
       <input
@@ -131,29 +135,52 @@ export default function IdentifyPage() {
         aria-label="꽃 사진 선택"
       />
 
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        className="flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden rounded-toss-sm bg-toss-surface-muted shadow-toss transition-colors duration-instant hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-toss-surface-raised active:bg-gray-100"
-      >
-        {preview ? (
+      {!preview ? (
+        <button
+          type="button"
+          onClick={openFilePicker}
+          className="relative flex aspect-[4/3] w-full flex-col items-center justify-center overflow-hidden rounded-toss-sm shadow-toss focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-toss-surface-raised"
+        >
+          <div
+            className="absolute inset-0 grid grid-cols-2 grid-rows-2 opacity-30 blur-[2px]"
+            aria-hidden="true"
+          >
+            <div className="bg-[#f8b4c4]" />
+            <div className="bg-[#f5d76e]" />
+            <div className="bg-[#8fd694]" />
+            <div className="bg-[#7eb8f7]" />
+          </div>
+          <div className="relative flex flex-col items-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-md">
+              <CameraIcon />
+            </div>
+            <p className="mt-toss-5 text-toss-sm font-medium text-toss-secondary">
+              사진을 찍거나 골라주세요
+            </p>
+          </div>
+        </button>
+      ) : (
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-toss-sm shadow-toss">
           <img
             src={preview}
             alt="선택한 꽃 사진 미리보기"
             className="h-full w-full object-cover"
           />
-        ) : (
-          <>
-            <span className="text-4xl" aria-hidden="true">
-              📷
-            </span>
-            <span className="mt-toss-4 text-toss-secondary">촬영하거나 사진 선택</span>
-          </>
-        )}
-      </button>
+          <button
+            type="button"
+            onClick={openFilePicker}
+            className="absolute right-toss-4 top-toss-4 rounded-full bg-black/55 px-toss-4 py-toss-2 text-toss-xs font-semibold text-white transition-colors duration-instant hover:bg-black/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:bg-black/80"
+          >
+            사진 변경
+          </button>
+        </div>
+      )}
 
       {error && (
-        <p className="mt-toss-5 rounded-toss-sm bg-red-50 px-toss-5 py-toss-4 text-toss-sm text-red-600" role="alert">
+        <p
+          className="mt-toss-5 rounded-toss-sm bg-red-50 px-toss-5 py-toss-4 text-toss-sm text-red-600"
+          role="alert"
+        >
           {error}
         </p>
       )}
@@ -161,11 +188,12 @@ export default function IdentifyPage() {
       <div className="mt-toss-6 flex flex-col gap-toss-4">
         <Button
           onClick={handleIdentify}
+          variant={preview ? 'primary' : 'muted'}
           disabled={!preview}
           loading={identifying}
           className="w-full"
         >
-          이 꽃 식별하기
+          꽃 이름 찾기
         </Button>
 
         {result && (
@@ -173,9 +201,11 @@ export default function IdentifyPage() {
             className="rounded-toss-sm bg-toss-surface-muted p-toss-5 shadow-toss"
             aria-live="polite"
           >
-            <p className="text-toss-xs text-toss-tertiary">식별 결과</p>
-            <p className="mt-toss-2 text-toss-xl font-bold text-toss-primary">{result.name}</p>
-            <p className="mt-toss-1 text-toss-secondary">신뢰도 {result.confidence}%</p>
+            <p className="text-toss-xs text-toss-tertiary">이 꽃의 이름은</p>
+            <p className="mt-toss-2 text-toss-xl font-bold text-toss-primary">
+              {result.name}
+            </p>
+            <p className="mt-toss-1 text-toss-secondary">일치율 {result.confidence}%</p>
 
             {duplicate ? (
               <div className="mt-toss-6 flex flex-col gap-toss-4">
@@ -196,17 +226,32 @@ export default function IdentifyPage() {
                 </Button>
               </div>
             ) : (
-              <Button
-                onClick={saveAsNew}
-                loading={saving}
-                className="mt-toss-6 w-full"
-              >
-                도감에 저장
+              <Button onClick={saveAsNew} loading={saving} className="mt-toss-6 w-full">
+                내 도감에 추가
               </Button>
             )}
           </section>
         )}
       </div>
     </div>
+  )
+}
+
+function CameraIcon() {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="#4e5968"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx="12" cy="13" r="4" />
+    </svg>
   )
 }

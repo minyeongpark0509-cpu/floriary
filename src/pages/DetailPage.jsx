@@ -134,7 +134,7 @@ export default function DetailPage() {
         <div>
           <h1 className="text-toss-xl font-bold text-toss-primary">{flower.name}</h1>
           <p className="mt-toss-1 text-toss-secondary">
-            신뢰도 {flower.confidence}% · {flower.photos.length}장
+            일치율 {flower.confidence}% · {flower.photos.length}장
           </p>
         </div>
       </header>

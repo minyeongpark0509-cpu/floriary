@@ -5,6 +5,7 @@ const variants = {
     'bg-toss-surface-raised text-white hover:brightness-110 active:brightness-95',
   secondary:
     'bg-toss-surface-muted text-toss-primary shadow-toss hover:bg-toss-bg-page active:bg-gray-100',
+  muted: 'bg-[#e5e8eb] text-toss-tertiary',
   ghost: 'bg-transparent text-toss-secondary hover:bg-black/5 active:bg-black/10',
 }
 
@@ -31,7 +32,10 @@ export default function Button({
         'text-toss-sm font-semibold transition-[filter,opacity,background-color] duration-instant',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-toss-surface-raised',
         variants[variant],
-        isDisabled && 'pointer-events-none opacity-40',
+        isDisabled &&
+          (variant === 'muted'
+            ? 'pointer-events-none'
+            : 'pointer-events-none opacity-40'),
         error && 'ring-2 ring-red-500',
         className,
       ]

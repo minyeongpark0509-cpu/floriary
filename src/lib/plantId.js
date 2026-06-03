@@ -51,7 +51,7 @@ async function fetchKoreanPlantName(scientificName) {
 }
 
 /**
- * Plant.id API로 꽃을 식별하고, 학명으로 한국어 이름을 조회합니다.
+ * Plant.id API로 학명을 찾고, 학명으로 한국어 이름을 조회합니다.
  * // TODO: Claude API로 교체 가능
  */
 export async function identifyFlower(imageDataUrl) {
@@ -83,7 +83,7 @@ export async function identifyFlower(imageDataUrl) {
     const message = await response.text().catch(() => '')
     if (debug) console.error('[Plant.id] error body:', message)
     throw new Error(
-      message || `식별 요청에 실패했습니다. (${response.status})`,
+      message || `이름 찾기 요청에 실패했습니다. (${response.status})`,
     )
   }
 
@@ -91,7 +91,7 @@ export async function identifyFlower(imageDataUrl) {
   const suggestion = data?.result?.classification?.suggestions?.[0]
 
   if (!suggestion) {
-    throw new Error('꽃을 식별하지 못했습니다. 다른 각도의 사진을 시도해주세요.')
+    throw new Error('꽃 이름을 찾지 못했습니다. 다른 각도의 사진을 시도해주세요.')
   }
 
   const scientificName = suggestion.name?.trim() ?? ''

@@ -1,6 +1,6 @@
 # 꽃 도감 (Flower Diary)
 
-꽃 사진을 촬영·업로드하면 Plant.id API로 식별하고, 브라우저 IndexedDB에 저장해 모아보는 모바일 웹앱 MVP입니다.
+꽃 사진을 촬영·업로드하면 Plant.id API로 이름을 찾고, 브라우저 IndexedDB에 저장해 모아보는 모바일 웹앱 MVP입니다.
 
 ## 기술 스택
 
@@ -37,7 +37,7 @@ npm run dev
 src/
 ├── components/     # UI 컴포넌트
 ├── lib/            # IndexedDB, Plant.id API
-├── pages/          # 홈, 식별, 상세
+├── pages/          # 홈, 꽃 이름 찾기, 상세
 ├── App.jsx         # 라우팅
 └── index.css       # 글로벌 스타일 + Tailwind
 ```
